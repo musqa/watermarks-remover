@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="A local writing desk with Unicode cleanup and optional DeepL writing and translation tools."
+    />
+    <title>Folio · Language studio</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/editor.css" />
+    <script type="module" src="/editor.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#source">Skip to text</a>
+    <header class="mast">
+      <div class="wrap top">
+        <a class="brand" href="/" aria-label="Folio home"
+          ><img src="/favicon.svg" alt="" width="34" height="34" /><span
+            >Folio</span
+          ></a
+        >
+        <span class="brand-divider" aria-hidden="true"></span
+        ><span class="product">Language studio</span>
+        <nav aria-label="Project links">
+          <button id="api-setup" class="quiet">
+            <i data-icon="sliders"></i>API setup</button
+          ><a
+            class="quiet gitlink"
+            href="https://github.com/musqa/watermarks-remover"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><i data-icon="github"></i><span>GitHub</span></a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="wrap main">
+      <div class="intro">
+        <h1>Text workspace</h1>
+        <p>Clean up formatting, refine a draft, or translate a passage.</p>
+      </div>
+      <div class="mode-bar">
+        <div class="modes" role="group" aria-label="Editor mode">
+          <button id="mode-clean" aria-pressed="true">
+            <i data-icon="clean"></i>Clean
+          </button>
+          <button id="mode-write" aria-pressed="false">
+            <i data-icon="pen"></i>Write
+          </button>
+          <button id="mode-translate" aria-pressed="false">
+            <i data-icon="languages"></i>Translate
+          </button>
+        </div>
+        <span class="provider" id="provider"
+          ><i data-icon="shield"></i><span>Local engine</span></span
+        >
+      </div>
+
+      <section class="editor" aria-label="Text editor">
+        <div class="panes">
+          <section class="pane input-pane" aria-labelledby="input-title">
+            <div class="pane-head">
+              <span class="pane-label"
+                ><i data-icon="text"></i
+                ><label id="input-title" for="source">Source text</label></span
+              >
+              <div id="source-settings" class="settings"></div>
+            </div>
+            <textarea
+              id="source"
+              placeholder="Type or paste your text…"
+              spellcheck="false"
+              dir="auto"
+              aria-describedby="count"
+            ></textarea>
+            <div class="pane-foot">
+              <span id="count" class="count">0 characters</span
+              ><button class="tool" id="clear" title="Clear source text">
+                <i data-icon="x"></i>Clear
+              </button>
+            </div>
+          </section>
+          <section class="pane output-pane" aria-labelledby="output-title">
+            <div class="pane-head">
+              <span class="pane-label"
+                ><i data-icon="result"></i>
+                <h2 id="output-title">Cleaned text</h2></span
+              >
+              <div id="output-settings" class="settings"></div>
+            </div>
+            <div class="result-area">
+              <div
+                id="result"
+                class="result-text"
+                dir="auto"
+                tabindex="0"
+                aria-label="Result text"
+              ></div>
+              <div id="empty" class="empty" hidden>
+                <span id="empty-icon" class="empty-icon"></span>
+                <h3 id="empty-title"></h3>
+                <p id="empty-detail"></p>
+                <button id="connect" class="subtle" hidden>
+                  Open API setup
+                </button>
+              </div>
+            </div>
+            <div class="pane-foot output-actions">
+              <button class="tool copy" id="copy" disabled>
+                <i data-icon="copy"></i>Copy text</button
+              ><button
+                class="tool square"
+                id="download"
+                title="Download result as a text file"
+                aria-label="Download result as a text file"
+                disabled
+              >
+                <i data-icon="download"></i>
+              </button>
+            </div>
+          </section>
+        </div>
+        <details id="context-panel" class="context-panel" hidden>
+          <summary id="context-heading">Translation context (optional)</summary>
+          <label for="translation-context"
+            >Surrounding text in the source language</label
+          >
+          <textarea
+            id="translation-context"
+            rows="2"
+            placeholder="For example, the sentence around an ambiguous word."
+          ></textarea>
+          <p>
+            DeepL receives this context with your passage and translates only
+            the source text.
+          </p>
+        </details>
+        <div class="statusbar">
+          <div class="status-block">
+            <span id="status-icon" class="status-icon"></span>
+            <div>
+              <span id="status" role="status" aria-live="polite"></span>
+              <p id="processing-info"></p>
+            </div>
+          </div>
+          <button id="run" class="action" hidden>Submit</button
+          ><button
+            id="changes"
+            class="subtle"
+            aria-expanded="false"
+            aria-controls="change-list"
+            hidden
+          >
+            View changes<i data-icon="chevron"></i>
+          </button>
+        </div>
+        <div id="change-list" class="change-list" hidden></div>
+      </section>
+      <section id="sample-section" aria-labelledby="sample-title">
+        <div class="section-title">
+          <h2 id="sample-title">Try a sample</h2>
+          <span>Sample drafts replace the source text.</span>
+        </div>
+        <div id="samples" class="samples"></div>
+      </section>
+      <footer>
+        <span><i data-icon="layers"></i>Folio Language Studio</span
+        ><a
+          href="https://github.com/guillaumemeyer/watermarks-remover"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Upstream project</a
+        >
+      </footer>
+    </main>
+    <dialog id="setup-dialog" aria-labelledby="setup-title">
+      <div class="dialog-top">
+        <h2 id="setup-title">DeepL API setup</h2>
+        <button
+          class="tool square"
+          id="close-setup"
+          aria-label="Close API setup"
+        >
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p>
+          Clean runs on your computer. Write and Translate use DeepL when you
+          submit a passage.
+        </p>
+        <h3>Connect your API account</h3>
+        <p>
+          Set <code>DEEPL_AUTH_KEY</code> in your terminal or secret manager,
+          then restart the editor from the repository root.
+        </p>
+        <pre>python3 service/scripts/editor_server.py</pre>
+        <div id="connection-state"></div>
+        <p>
+          Write needs a plan with Write access, including API Growth or legacy
+          API Pro. Your DeepL web subscription and API plan are separate.
+        </p>
+        <a
+          href="https://support.deepl.com/hc/en-us/articles/360021200939-DeepL-API-plans"
+          target="_blank"
+          rel="noopener noreferrer"
+          >DeepL API plan details</a
+        >
+      </div>
+    </dialog>
+    <div id="feedback" role="status" aria-live="polite"></div>
+  </body>
+</html>

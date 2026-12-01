@@ -1,3 +1,33 @@
+# Folio Language Studio
+
+Folio adds a side-by-side text editor to Guillaume Meyer’s watermarks-remover. Clean a pasted draft with the original Unicode engine, correct its wording with DeepL Write, or translate it with DeepL Translator. The interface keeps the source visible while you review, copy or download the result.
+
+![Folio editor with a project email, its cleaned version and three detected formatting changes](docs/folio-editor.webp)
+
+## Run the editor
+
+From the repository root, start the local server with Python 3.10 or newer. No packages, models or credentials are required for Clean.
+
+```sh
+python3 service/scripts/editor_server.py
+```
+
+Open [the local editor](http://127.0.0.1:8876/). The equivalent Make target is `make editor`. Use `--port 8877` to run a second instance.
+
+| Mode | What happens when you use it |
+| --- | --- |
+| **Clean** | Runs the upstream deterministic Unicode cleaner on your computer as you type. Open **View changes** to see counts by character and operation. |
+| **Write** | **Corrections only** uses DeepL’s spelling and grammar endpoint. **Rephrase**, **Business**, **Casual**, **Academic** and **Simple** use its broader revision endpoint. Review the revised passage alongside the original. |
+| **Translate** | Detect the source language or select it yourself. Choose English, German, French, Spanish or Italian as the output. For a short label or ambiguous term, add a surrounding sentence as **Translation context**. |
+
+To enable the two DeepL modes, supply `DEEPL_AUTH_KEY` in the server’s environment and start the editor again. The browser sends the draft to the local server. Only clicking **Submit to Write** or **Translate with DeepL** sends the selected text and any translation context to DeepL. The key stays on the server. DeepL lists Write on API Growth and legacy API Pro. An API account is separate from a web subscription. [Account plans](https://support.deepl.com/hc/en-us/articles/360021200939-DeepL-API-plans) · [Write endpoints](https://developers.deepl.com/docs/translate/write-quickstart) · [Translation context](https://developers.deepl.com/docs/learning-how-tos/examples-and-guides/how-to-use-context-parameter)
+
+The initial English sample contains three intentional formatting characters. Open **View changes**, then try **Editorial draft** in Write or **Client handoff** in Translate. Sample text is fictional. This editor is independently developed and uses DeepL’s public API for its optional language services.
+
+The existing file-processing tools, service, agent skills and upstream usage instructions follow below. [Original project](https://github.com/guillaumemeyer/watermarks-remover) · [Editor design](docs/DESIGN.md)
+
+---
+
 ```
 _ _ _ ____ ___ ____ ____ _  _ ____ ____ _  _ ____    ____ ____ _  _ ____ _  _ ____ ____
 | | | |__|  |  |___ |__/ |\/| |__| |__/ |_/  [__  __ |__/ |___ |\/| |  | |  | |___ |__/

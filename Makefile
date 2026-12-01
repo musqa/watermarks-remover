@@ -1,4 +1,4 @@
-.PHONY: test lint format lint-fix smoke smoke-synthid bootstrap-synthid docker-synthid-build docker-synthid-help \
+.PHONY: editor test lint format lint-fix smoke smoke-synthid bootstrap-synthid docker-synthid-build docker-synthid-help \
 	smoke-ctrlregen bootstrap-ctrlregen docker-ctrlregen-build docker-ctrlregen-help \
 	smoke-markllm bootstrap-markllm docker-markllm-build docker-markllm-help \
 	smoke-markdiffusion bootstrap-markdiffusion docker-markdiffusion-build docker-markdiffusion-help \
@@ -17,6 +17,9 @@ REWRITE_BACKEND ?= openai-compatible
 REWRITE_MODEL ?= deepseek-v4-flash
 REWRITE_BASE_URL ?= https://api.deepseek.com
 REWRITE_ALLOW_REMOTE ?= --rewrite-allow-remote
+
+editor:
+	$(PYTHON) $(SCRIPTS)/editor_server.py
 
 test:
 	$(PYTHON) -m pytest
