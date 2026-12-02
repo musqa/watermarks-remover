@@ -10,14 +10,14 @@
       "name": "watermarks-remover",
       "source": "./",
       "displayName": "Watermarks Remover",
-      "description": "Remove multi-vendor AI provenance marks from text, images, documents, and media. Bundles the remove-ai-marks and clean-user-facing-text skills.",
+      "description": "Folio includes remove-ai-marks for the file service, clean-user-facing-text for text cleanup, and humanizer-de for German editorial work.",
       "version": "0.7.0",
       "author": {
         "name": "watermarks-remover contributors",
         "url": "https://github.com/guillaumemeyer/watermarks-remover"
       },
-      "homepage": "https://github.com/guillaumemeyer/watermarks-remover#readme",
-      "repository": "https://github.com/guillaumemeyer/watermarks-remover",
+      "homepage": "https://github.com/musqa/watermarks-remover#readme",
+      "repository": "https://github.com/musqa/watermarks-remover",
       "license": "MIT",
       "category": "content",
       "keywords": [

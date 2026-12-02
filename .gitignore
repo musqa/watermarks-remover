@@ -16,10 +16,14 @@
 !/docs/**
 !/service/
 !/service/**
+!/skills/
+/skills/*
 !/skills/remove-ai-marks/
 !/skills/remove-ai-marks/**
 !/skills/clean-user-facing-text/
 !/skills/clean-user-facing-text/**
+!/skills/humanizer-de/
+!/skills/humanizer-de/**
 !/tests/
 !/tests/**
 !/.coderabbit.yaml

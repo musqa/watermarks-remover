@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 
 import install_skill
 
-SKILLS = ("clean-user-facing-text", "remove-ai-marks")
+SKILLS = ("clean-user-facing-text", "humanizer-de", "remove-ai-marks")
 
 
 def _run(home: Path, *args: str, check: bool = True, extra_env: dict[str, str] | None = None):
@@ -201,7 +201,7 @@ def test_link_installs_a_symlink_to_the_repository_skill(tmp_path):
 
 @pytest.mark.parametrize("skill", SKILLS)
 @pytest.mark.parametrize("target", ("codex", "codex-project"))
-def test_codex_targets_install_both_skills(tmp_path, target, skill):
+def test_codex_targets_install_shipped_skills(tmp_path, target, skill):
     project = tmp_path / "repo"
     args = ("--project-dir", str(project)) if target == "codex-project" else ()
 

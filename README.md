@@ -1,30 +1,41 @@
-# Folio Language Studio
+# Folio
 
-Folio adds a side-by-side text editor to Guillaume Meyer’s watermarks-remover. Clean a pasted draft with the original Unicode engine, correct its wording with DeepL Write, or translate it with DeepL Translator. The interface keeps the source visible while you review, copy or download the result.
+Folio is a local workspace for checking hidden formatting in a passage and processing files with Guillaume Meyer’s watermarks-remover. Paste an email into **Text cleanup** or open **File tools** to inspect a document. The original stays available while you review the result.
 
-![Folio editor with a project email, its cleaned version and three detected formatting changes](docs/folio-editor.webp)
+![Folio showing where a nonbreaking space, a zero-width space and a soft hyphen change in a German email](docs/folio-editor.webp)
 
-## Run the editor
+## Run Folio
 
-From the repository root, start the local server with Python 3.10 or newer. No packages, models or credentials are required for Clean.
+Start the editor from the repository root with Python 3.10 or later.
 
 ```sh
 python3 service/scripts/editor_server.py
 ```
 
-Open [the local editor](http://127.0.0.1:8876/). The equivalent Make target is `make editor`. Use `--port 8877` to run a second instance.
+Open [Folio on this computer](http://127.0.0.1:8876/). You can also use `make editor` or choose a different port with `--port 8877`.
 
-| Mode | What happens when you use it |
+| Workspace | What you can do |
 | --- | --- |
-| **Clean** | Runs the upstream deterministic Unicode cleaner on your computer as you type. Open **View changes** to see counts by character and operation. |
-| **Write** | **Corrections only** uses DeepL’s spelling and grammar endpoint. **Rephrase**, **Business**, **Casual**, **Academic** and **Simple** use its broader revision endpoint. Review the revised passage alongside the original. |
-| **Translate** | Detect the source language or select it yourself. Choose English, German, French, Spanish or Italian as the output. For a short label or ambiguous term, add a surrounding sentence as **Translation context**. |
+| **Text cleanup** | Paste text in any language. See where the Unicode cleaner removes a character or replaces it with a regular space. Select a marker to locate its source, or hide the markers for uninterrupted reading. Copy and download export the complete cleaned passage. This mode uses only Python’s standard library. |
+| **File tools** | Inspect metadata and formatting, run available detectors, download a cleaned copy, or generate watermarked text. Select several files or a folder for a batch. Review the report and download each successful result separately. Open the service details to see available tools and limits. |
 
-To enable the two DeepL modes, supply `DEEPL_AUTH_KEY` in the server’s environment and start the editor again. The browser sends the draft to the local server. Only clicking **Submit to Write** or **Translate with DeepL** sends the selected text and any translation context to DeepL. The key stays on the server. DeepL lists Write on API Growth and legacy API Pro. An API account is separate from a web subscription. [Account plans](https://support.deepl.com/hc/en-us/articles/360021200939-DeepL-API-plans) · [Write endpoints](https://developers.deepl.com/docs/translate/write-quickstart) · [Translation context](https://developers.deepl.com/docs/learning-how-tos/examples-and-guides/how-to-use-context-parameter)
+File processing uses the upstream HTTP handlers inside the local Folio server. Format support and detector coverage depend on the installed utilities and configured models. The **Clean file** operation for plain text includes the upstream rewrite step and needs a configured backend. **Text cleanup** works immediately for removing invisible formatting. Watermark generation also needs a configured backend. Directory audits, website audits, hooks and benchmarks retain their command-line interfaces. [Service setup](#watermarks-remover) · [Editor design](docs/DESIGN.md)
 
-The initial English sample contains three intentional formatting characters. Open **View changes**, then try **Editorial draft** in Write or **Client handoff** in Translate. Sample text is fictional. This editor is independently developed and uses DeepL’s public API for its optional language services.
+## Deutsches Lektorat
 
-The existing file-processing tools, service, agent skills and upstream usage instructions follow below. [Original project](https://github.com/guillaumemeyer/watermarks-remover) · [Editor design](docs/DESIGN.md)
+Der Skill `humanizer-de` unterstützt beim Schreiben und Überarbeiten deutscher Texte. Er kann die Bitte in einer E-Mail nach vorn holen, einen Projektstand für die Entscheidung aufbereiten oder auf eine unklare Zuständigkeit hinweisen. Zitate, Beträge, Zusagen und die gewählte Anrede bleiben erhalten. Der Skill läuft im jeweiligen Schreibassistenten.
+
+```sh
+python3 install_skill.py --skill humanizer-de --target codex
+```
+
+Beispiel für einen neuen Codex-Chat:
+
+> $humanizer-de Überarbeite diese Mail so, dass der Einkauf sofort sieht, welche Entscheidung wir brauchen. Behalte das Sie bei. Weise mich auf unklare Fristen hin.
+
+[Deutsche Anleitung](skills/humanizer-de/SKILL.md) · [Sieben Schreibaufgaben](skills/humanizer-de/evals/aufgaben.md) · [Bewertungsbogen](skills/humanizer-de/evals/auswertung.md) · [Bestehende deutsche Community-Ausgabe](https://github.com/marmbiz/humanizer-de)
+
+The upstream service documentation follows below. [Original repository](https://github.com/guillaumemeyer/watermarks-remover)
 
 ---
 
@@ -81,8 +92,7 @@ python3 install_skill.py --skill remove-ai-marks --target claude-code
 | Cowork, claude.ai, cloud sessions, routines | `--target cowork` | `dist/<skill>.zip` to upload under **Customize → Skills** |
 | Cursor | `--target cursor` (default) | `~/.cursor/skills/<skill>` |
 
-Shipped skills: `remove-ai-marks` (full, service-backed) and
-`clean-user-facing-text` (text only, self-contained). `--list` prints them.
+This fork ships `remove-ai-marks` (service-backed), `clean-user-facing-text` (text cleanup) and `humanizer-de` (German editorial work). Use `--list` to see them.
 Existing installations are preserved unless you pass `--force`; replacement is
 staged first and the previous install is kept as a uniquely named backup.
 `--link` symlinks this checkout instead of copying, so edits are picked up
@@ -99,7 +109,7 @@ to fit the 30 MB upload limit, which the packager enforces.
 
 ### Codex terminal and desktop
 
-Install either shipped skill for your user, or install one into a particular
+Install any shipped skill for your user, or install one into a particular
 project:
 
 ```bash
@@ -190,16 +200,16 @@ which is model-instruction-based and therefore best-effort.
 ### Claude Code plugin (marketplace)
 
 The repository is also a Claude Code **plugin** and a single-plugin
-**marketplace** (`.claude-plugin/`), so both skills install and update in two
+**marketplace** (`.claude-plugin/`), so the skills install and update in two
 commands, no clone or script required:
 
 ```
-/plugin marketplace add guillaumemeyer/watermarks-remover
+/plugin marketplace add musqa/watermarks-remover
 /plugin install watermarks-remover@watermarks-remover
 ```
 
-The skills then load namespaced: `/watermarks-remover:remove-ai-marks` and
-`/watermarks-remover:clean-user-facing-text` (the bare `/remove-ai-marks` also
+The skills then load as `/watermarks-remover:remove-ai-marks`,
+`/watermarks-remover:clean-user-facing-text` and `/watermarks-remover:humanizer-de` (the bare `/remove-ai-marks` also
 works when nothing else claims the name). `/plugin marketplace update
 watermarks-remover` pulls later versions. The same works from the CLI with
 `claude plugin marketplace add …` / `claude plugin install …`, and from a local

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deutsches Lektorat"
+  short_description: "Deutsche Entwürfe im eigenen Ton überarbeiten"
+  default_prompt: "Überarbeite mit $humanizer-de meinen deutschen Entwurf. Behalte meine Stimme und alle belegten Aussagen bei."

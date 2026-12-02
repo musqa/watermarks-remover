@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import unicodedata
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 
@@ -648,8 +649,9 @@ def clean_text(
     normalize_spaces: bool = True,
     strip_emoji_glue: bool = False,
     strip_bidi: bool = False,
+    on_edit: Callable[[int, str, str], None] | None = None,
 ) -> tuple[str, dict]:
-    """Return cleaned text and a stats dict."""
+    """Return cleaned text and counts. Report each pre-NFKC change at its source index."""
     removed: Counter[str] = Counter()
     replaced: Counter[str] = Counter()
     out_chars: list[str] = []
@@ -670,6 +672,8 @@ def clean_text(
             strip_emoji_glue=strip_emoji_glue,
             strip_bidi=strip_bidi,
         )
+        if on_edit is not None and action != "keep":
+            on_edit(i, ch, out_char)
         if action == "keep":
             out_chars.append(out_char)
             # Glue (emoji/script joiner/tag) does not advance the "previous
